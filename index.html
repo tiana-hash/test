@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Social Star – Onboarding Quiz</title>
+  <meta name="description" content="A fun, animated onboarding quiz for Social Star new staff." />
+
+  <style>
+    /*
+      SOCIAL STAR – ONBOARDING QUIZ
+      -----------------------------------------------------------------
+      Single-file HTML/CSS/JS.
+
+      CUSTOMISE BRANDING:
+      1) Update the CSS variables in :root (colours).
+      2) Swap the inline SVG logo in #brandMark (or replace with your own SVG).
+      3) Update the quiz content in the QUESTIONS array at the bottom.
+
+      Tip: If you share me your brand hex codes + symbols, I’ll drop them in.
+    */
+
+    :root {
+      /* Brand colours (replace with Social Star palette) */
+      --bg: #070A12;
+      --surface: rgba(255,255,255,.06);
+      --surface-2: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+
+      /* Accents */
+      --primary: #7C5CFF;  /* Purple */
+      --secondary: #18D2C8;/* Teal */
+      --tertiary: #FFB000; /* Gold */
+      --danger: #FF4D6D;
+
+      /* Shapes */
+      --radius: 18px;
+      --shadow: 0 22px 70px rgba(0,0,0,.45);
+      --ring: 0 0 0 6px rgba(124,92,255,.18);
+
+      /* Motion */
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --speed: 420ms;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(124,92,255,.22), transparent 55%),
+        radial-gradient(900px 600px at 85% 30%, rgba(24,210,200,.18), transparent 55%),
+        radial-gradient(900px 600px at 50% 95%, rgba(255,176,0,.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Subtle animated starfield */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .65;
+      mix-blend-mode: screen;
+      filter: blur(.2px);
+    }
+    .stars::before,
+    .stars::after {
+      content: "";
+      position: absolute;
+      inset: -120px;
+      background-image:
+        radial-gradient(1px 1px at 12% 20%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,.22), transparent 60%),
+        radial-gradient(1px 1px at 60% 30%, rgba(255,255,255,.28), transparent 60%),
+        radial-gradient(1px 1px at 78% 18%, rgba(255,255,255,.26), transparent 60%),
+        radial-gradient(1px 1px at 20% 70%, rgba(255,255,255,.20), transparent 60%),
+        radial-gradient(1px 1px at 55% 80%, rgba(255,255,255,.24), transparent 60%),
+        radial-gradient(1px 1px at 85% 75%, rgba(255,255,255,.18), transparent 60%),
+        radial-gradient(1px 1px at 92% 45%, rgba(255,255,255,.22), transparent 60%);
+      background-size: 100% 100%;
+      animation: drift 18s var(--ease) infinite alternate;
+    }
+    .stars::after {
+      opacity: .55;
+      animation-duration: 26s;
+      filter: blur(.6px);
+      transform: scale(1.1);
+    }
+    @keyframes drift {
+      from { transform: translate3d(-16px, -10px, 0) scale(1.02); }
+      to   { transform: translate3d(20px, 14px, 0) scale(1.06); }
+    }
+
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 42px 18px;
+    }
+
+    .shell {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background:
+        radial-gradient(600px 280px at 20% 0%, rgba(124,92,255,.20), transparent 55%),
+        radial-gradient(600px 280px at 80% 0%, rgba(24,210,200,.16), transparent 55%),
+        radial-gradient(700px 320px at 50% 120%, rgba(255,176,0,.12), transparent 60%);
+      opacity: .9;
+      z-index: -1;
+    }
+
+    .side {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.90), rgba(24,210,200,.80));
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      inset: -40px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.26), transparent 50%);
+      transform: rotate(18deg);
+      animation: shimmer 2.8s var(--ease) infinite;
+      opacity: .9;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translate3d(-18px, -10px, 0) rotate(18deg); }
+      50%  { transform: translate3d(16px, 12px, 0) rotate(18deg); }
+      100% { transform: translate3d(-18px, -10px, 0) rotate(18deg); }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: .2px;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pillRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--secondary);
+      box-shadow: 0 0 0 6px rgba(24,210,200,.14);
+    }
+
+    .dot.p { background: var(--primary); box-shadow: 0 0 0 6px rgba(124,92,255,.14); }
+    .dot.t { background: var(--tertiary); box-shadow: 0 0 0 6px rgba(255,176,0,.14); }
+
+    .sideCard {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .sideCard h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: .2px;
+    }
+
+    .sideCard ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .main {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--tertiary));
+      border-radius: 999px;
+      transition: width var(--speed) var(--ease);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .spark {
+      width: 18px;
+      height: 18px;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.35));
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .question {
+      display: grid;
+      gap: 10px;
+      transform-origin: 50% 40%;
+      animation: popIn var(--speed) var(--ease);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.98); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .kicker {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kicker .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kicker .chip strong { color: var(--text); font-weight: 700; }
+
+    h3 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .2px;
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .answers {
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 12px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.2;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 120ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.14), transparent 55%);
+      opacity: 0;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .btn:hover {
+      transform: translate3d(0, -1px, 0);
+      border-color: rgba(255,255,255,.20);
+      background: rgba(255,255,255,.08);
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+    }
+
+    .btn:hover::before { opacity: 1; }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+    }
+
+    .btn.correct {
+      border-color: rgba(24,210,200,.55);
+      background: rgba(24,210,200,.12);
+    }
+
+    .btn.wrong {
+      border-color: rgba(255,77,109,.55);
+      background: rgba(255,77,109,.10);
+    }
+
+    .btn.disabled {
+      cursor: default;
+      opacity: .9;
+    }
+
+    .btn .tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .footerRow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cta {
+      appearance: none;
+      border: 0;
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      color: rgba(0,0,0,.88);
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      box-shadow: 0 14px 34px rgba(0,0,0,.30);
+      transition: transform 140ms var(--ease), filter 180ms var(--ease);
+    }
+
+    .cta:hover { transform: translate3d(0, -1px, 0); filter: brightness(1.06); }
+    .cta:active { transform: translate3d(0, 0, 0); }
+
+    .ghost {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: transform 140ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease);
+    }
+
+    .ghost:hover { transform: translate3d(0, -1px, 0); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.08); }
+
+    .toast {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.28);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .toast.show {
+      display: block;
+      animation: popIn var(--speed) var(--ease);
+    }
+
+    /* Confetti canvas */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main class="wrap">
+    <section class="shell" aria-label="Social Star onboarding quiz">
+
+      <!-- LEFT / BRAND SIDE -->
+      <aside class="panel side">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <!-- Simple star mark. Swap with your official SVG/logo if you want. -->
+            <svg id="brandMark" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2l2.4 6.7 7.1.1-5.7 4.1 2.1 6.8L12 15.8 6.1 19.7l2.1-6.8L2.5 8.8l7.1-.1L12 2z" fill="rgba(0,0,0,.85)"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Social Star onboarding</h1>
+            <p>Quick quiz. Zero cringe. Lots of sparkle.</p>
+          </div>
+        </div>
+
+        <div class="pillRow" role="list" aria-label="Quiz highlights">
+          <span class="pill" role="listitem"><span class="dot p" aria-hidden="true"></span> Brand basics</span>
+          <span class="pill" role="listitem"><span class="dot" aria-hidden="true"></span> Ways of working</span>
+          <span class="pill" role="listitem"><span class="dot t" aria-hidden="true"></span> Culture cues</span>
+        </div>
+
+        <div class="sideCard">
+          <h2>How it works</h2>
+          <ul>
+            <li>Answer 10 short questions.</li>
+            <li>Get instant feedback (and a little confetti).</li>
+            <li>Finish with your score + next steps.</li>
+          </ul>
+        </div>
+
+        <div class="sideCard">
+          <h2>New-starter tip</h2>
+          <ul>
+            <li>If you’re unsure, pick the option that sounds most like a human would say it.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT / QUIZ -->
+      <section class="panel main">
+        <div class="topRow">
+          <div class="progress" aria-label="Progress">
+            <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
+          <div class="badge" id="badge" aria-label="Score badge">
+            <svg class="spark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 1l1.6 5.2 5.4.1-4.4 3.1 1.6 5.2L12 11.8 7.8 14.7l1.6-5.2L5 6.3l5.4-.1L12 1z" fill="rgba(255,255,255,.88)"/>
+            </svg>
+            <span><strong id="score">0</strong> pts</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="question" id="question" aria-live="polite">
+            <!-- injected -->
+          </div>
+
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+          <div class="footerRow">
+            <div class="meta" id="meta">Question 1 of 10</div>
+            <div class="actions">
+              <button class="ghost" id="skip" type="button">Skip</button>
+              <button class="cta" id="next" type="button" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <script>
+    // ------------------------------------------------------------
+    // QUIZ CONFIG
+    // ------------------------------------------------------------
+    const CONFIG = {
+      company: "Social Star",
+      pointsPerCorrect: 10,
+      showExplanations: true,
+      allowSkip: true,
+      // Optional: replace with a link to your onboarding hub, Notion, Google Doc, etc.
+      nextStepLink: "",
+    };
+
+    // ------------------------------------------------------------
+    // QUESTIONS
+    // ------------------------------------------------------------
+    // Each question:
+    // - text: question
+    // - sub: helper line
+    // - tag: small chip label
+    // - options: array of options
+    // - answer: index of correct option
+    // - explain: short explanation shown after answering
+    const QUESTIONS = [
+      {
+        tag: "Brand",
+        text: "What does ‘etraction’ mean at Social Star?",
+        sub: "(Hint: we’d rather earn attention than chase it.)",
+        options: [
+          "Pull marketing – content and brand that attracts the right people",
+          "Buying attention – ads first, always",
+          "A trend word we only use in pitches"
+        ],
+        answer: 0,
+        explain: "Etraction is about pull-not-push. We build brand + content that makes the right clients lean in."
+      },
+      {
+        tag: "Ways of working",
+        text: "When you’re stuck, what’s the most Social Star move?",
+        sub: "Choose the option that keeps momentum without making a mess.",
+        options: [
+          "Stay quiet until you figure it out alone",
+          "Share a quick update + ask a specific question in the right channel",
+          "Start a whole new doc and hope it sorts itself out"
+        ],
+        answer: 1,
+        explain: "Specific questions beat vague panic. A short update helps the team unblock you fast."
+      },
+      {
+        tag: "Culture",
+        text: "What’s the best default tone for client comms?",
+        sub: "Think: confident, clear, human.",
+        options: [
+          "Warm, direct, and useful",
+          "Formal and ‘corporate’ so we sound bigger",
+          "Overly enthusiastic so they feel excited"
+        ],
+        answer: 0,
+        explain: "We keep it real. Clients want clarity and calm confidence, not theatre."
+      },
+      {
+        tag: "Brand",
+        text: "If you had to pick one, what do we sell most?",
+        sub: "(Trick-ish question. It’s not a deliverable.)",
+        options: [
+          "Logos",
+          "Certainty – a clear strategy people can act on",
+          "More meetings"
+        ],
+        answer: 1,
+        explain: "Deliverables matter, but the real value is clarity and direction."
+      },
+      {
+        tag: "Ways of working",
+        text: "A timeline is at risk. What do you do first?",
+        sub: "Assume it’s fixable, and you want to keep trust.",
+        options: [
+          "Flag early with a plan: what changed, what’s impacted, what you propose",
+          "Wait until it’s definitely late",
+          "Blame the brief"
+        ],
+        answer: 0,
+        explain: "Early, honest updates with options protect trust and keep projects moving."
+      },
+      {
+        tag: "Culture",
+        text: "What’s the best description of a strong Social Star idea?",
+        sub: "Pick the one that’s both strategic and executable.",
+        options: [
+          "Clever, even if it’s hard to deliver",
+          "Useful, distinct, and easy for the client to say yes to",
+          "Complicated, because complexity equals expertise"
+        ],
+        answer: 1,
+        explain: "Our best work is sharp and practical. If it can’t ship, it’s not done."
+      },
+      {
+        tag: "Brand",
+        text: "Which statement fits our approach to content?",
+        sub: "Think thought leadership, not content for content’s sake.",
+        options: [
+          "Post daily no matter what",
+          "Say something real, say it well, and say it consistently",
+          "Copy what’s trending"
+        ],
+        answer: 1,
+        explain: "Consistency matters, but quality and point-of-view matter more."
+      },
+      {
+        tag: "Ways of working",
+        text: "How do we handle feedback internally?",
+        sub: "Choose the option that keeps standards high without ego.",
+        options: [
+          "Direct, kind, and specific",
+          "Only positive comments – we don’t want to hurt feelings",
+          "Vague notes so nobody gets defensive"
+        ],
+        answer: 0,
+        explain: "Specific feedback is a gift. ‘Kind + clear’ is the whole game."
+      },
+      {
+        tag: "Culture",
+        text: "What’s the Social Star definition of ‘professional’?",
+        sub: "(It’s not stiff.)",
+        options: [
+          "Polished, punctual, and human",
+          "Never use humour",
+          "Always speak in jargon"
+        ],
+        answer: 0,
+        explain: "Professional means reliable and respectful, with a real-person tone."
+      },
+      {
+        tag: "Brand",
+        text: "You’re writing a headline. What’s the best starting point?",
+        sub: "Aim for clarity first – then personality.",
+        options: [
+          "What’s the clearest promise for the right audience?",
+          "What sounds the fanciest?",
+          "What will go viral?"
+        ],
+        answer: 0,
+        explain: "We earn attention by being clear and specific, not by trying to be everything."
+      }
+    ];
+
+    // ------------------------------------------------------------
+    // STATE
+    // ------------------------------------------------------------
+    let idx = 0;
+    let score = 0;
+    let answered = false;
+    let selectedIndex = null;
+
+    const elQuestion = document.getElementById("question");
+    const elToast = document.getElementById("toast");
+    const elNext = document.getElementById("next");
+    const elSkip = document.getElementById("skip");
+    const elMeta = document.getElementById("meta");
+    const elBar = document.getElementById("bar");
+    const elScore = document.getElementById("score");
+
+    // ------------------------------------------------------------
+    // RENDER
+    // ------------------------------------------------------------
+    function render() {
+      const q = QUESTIONS[idx];
+      answered = false;
+      selectedIndex = null;
+      elNext.disabled = true;
+
+      elToast.classList.remove("show");
+      elToast.textContent = "";
+
+      const progress = Math.round((idx / QUESTIONS.length) * 100);
+      elBar.style.width = `${progress}%`;
+      elBar.setAttribute("aria-valuenow", String(progress));
+
+      elMeta.textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+
+      elQuestion.innerHTML = `
+        <div class="kicker">
+          <span class="chip">Topic: <strong>${escapeHtml(q.tag)}</strong></span>
+          <span class="chip">${escapeHtml(CONFIG.company)} starter quiz</span>
+        </div>
+        <h3>${escapeHtml(q.text)}</h3>
+        <p class="sub">${escapeHtml(q.sub)}</p>
+        <div class="answers" role="list">
+          ${q.options.map((opt, i) => `
+            <button class="btn" type="button" data-i="${i}" role="listitem">
+              ${escapeHtml(opt)}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll(".btn").forEach(btn => {
+        btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.i)));
+      });
+
+      elSkip.style.display = CONFIG.allowSkip ? "inline-flex" : "none";
+      elSkip.disabled = false;
+
+      // Friendly entrance jiggle
+      elQuestion.animate(
+        [{ transform: "translate3d(0, 6px, 0) scale(.99)", opacity: .0 }, { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 }],
+        { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    }
+
+    function handleAnswer(i) {
+      if (answered) return;
+      answered = true;
+      selectedIndex = i;
+
+      const q = QUESTIONS[idx];
+      const correct = i === q.answer;
+
+      document.querySelectorAll(".btn").forEach((btn, bIdx) => {
+        btn.classList.add("disabled");
+        btn.setAttribute("aria-disabled", "true");
+
+        if (bIdx === q.answer) {
+          btn.classList.add("correct");
+          btn.insertAdjacentHTML("beforeend", `<span class="tag">Correct</span>`);
+        }
+        if (bIdx === i && !correct) {
+          btn.classList.add("wrong");
+          btn.insertAdjacentHTML("beforeend", `<span class="tag">Your pick</span>`);
+        }
+      });
+
+      if (correct) {
+        score += CONFIG.pointsPerCorrect;
+        elScore.textContent = String(score);
+        popConfetti(140);
+      } else {
+        shakeCard();
+      }
+
+      if (CONFIG.showExplanations) {
+        elToast.textContent = correct
+          ? `Nice. ${q.explain}`
+          : `Close. ${q.explain}`;
+        elToast.classList.add("show");
+      }
+
+      elNext.disabled = false;
+      elNext.focus({ preventScroll: true });
+    }
+
+    function next() {
+      if (!answered && idx < QUESTIONS.length) return;
+
+      idx += 1;
+      if (idx >= QUESTIONS.length) {
+        finish();
+        return;
+      }
+      render();
+    }
+
+    function skip() {
+      if (!CONFIG.allowSkip) return;
+      answered = true;
+      elToast.textContent = "Skipped. All good – you can circle back later.";
+      elToast.classList.add("show");
+      elNext.disabled = false;
+      elSkip.disabled = true;
+    }
+
+    function finish() {
+      const max = QUESTIONS.length * CONFIG.pointsPerCorrect;
+      const pct = Math.round((score / max) * 100);
+
+      const msg =
+        pct >= 90 ? "You’re basically already one of us." :
+        pct >= 70 ? "Strong start. You’ll be flying in no time." :
+        pct >= 50 ? "Solid. You’ve got the vibe – now we’ll add the reps." :
+                   "All good. The quiz is the warm-up, not the job.";
+
+      elBar.style.width = "100%";
+      elBar.setAttribute("aria-valuenow", "100");
+
+      popConfetti(420);
+
+      const link = CONFIG.nextStepLink
+        ? `<p class="sub" style="margin-top:10px">Next step: <a href="${escapeHtml(CONFIG.nextStepLink)}" style="color: rgba(255,255,255,.92)">open the onboarding hub</a>.</p>`
+        : `<p class="sub" style="margin-top:10px">Next step: ask your buddy for the onboarding hub link (and say hi in #general).</p>`;
+
+      elQuestion.innerHTML = `
+        <div class="kicker">
+          <span class="chip">Completed</span>
+          <span class="chip">Score: <strong>${score}</strong> / ${max} (${pct}%)</span>
+        </div>
+        <h3>${escapeHtml(msg)}</h3>
+        <p class="sub">Here’s what you just proved: you can make decisions with incomplete info and keep moving – which is half the job.</p>
+        ${link}
+        <div class="answers" style="margin-top: 14px">
+          <button class="cta" type="button" id="restart">Run it again</button>
+          <button class="ghost" type="button" id="copy">Copy score summary</button>
+        </div>
+        <p class="sub" style="margin-top: 12px; opacity: .9">
+          Score summary: <strong>${score}/${max}</strong> – ${pct}%
+        </p>
+      `;
+
+      elMeta.textContent = "Done";
+      elNext.disabled = true;
+      elSkip.disabled = true;
+
+      const restart = document.getElementById("restart");
+      const copy = document.getElementById("copy");
+
+      restart.addEventListener("click", () => {
+        idx = 0;
+        score = 0;
+        elScore.textContent = "0";
+        render();
+      });
+
+      copy.addEventListener("click", async () => {
+        const text = `Social Star onboarding quiz score: ${score}/${max} (${pct}%).`;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("Copied. Paste it into Slack / email if needed.");
+        } catch {
+          toast("Couldn’t copy automatically. You can manually select the score text.");
+        }
+      });
+    }
+
+    function toast(message) {
+      elToast.textContent = message;
+      elToast.classList.add("show");
+    }
+
+    function shakeCard() {
+      const card = document.querySelector(".card");
+      card.animate(
+        [
+          { transform: "translate3d(0, 0, 0)" },
+          { transform: "translate3d(-6px, 0, 0)" },
+          { transform: "translate3d(6px, 0, 0)" },
+          { transform: "translate3d(-4px, 0, 0)" },
+          { transform: "translate3d(4px, 0, 0)" },
+          { transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    }
+
+    // ------------------------------------------------------------
+    // CONFETTI (tiny canvas engine)
+    // ------------------------------------------------------------
+    const confettiCanvas = document.getElementById("confetti");
+    const ctx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let raf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function popConfetti(count) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const palette = [
+        getCssVar("--primary"),
+        getCssVar("--secondary"),
+        getCssVar("--tertiary"),
+        "rgba(255,255,255,.85)"
+      ];
+
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: w * (0.25 + Math.random() * 0.5),
+          y: h * (0.15 + Math.random() * 0.1),
+          vx: (Math.random() - 0.5) * 10,
+          vy: - (6 + Math.random() * 10),
+          g: 0.26 + Math.random() * 0.18,
+          s: 4 + Math.random() * 6,
+          r: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.25,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          shape: Math.random() < 0.22 ? "star" : "rect"
+        });
+      }
+
+      if (!raf) raf = requestAnimationFrame(tickConfetti);
+    }
+
+    function tickConfetti() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      confettiPieces = confettiPieces.filter(p => p.y < h + 40);
+      for (const p of confettiPieces) {
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += p.vr;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = 0.92;
+
+        if (p.shape === "star") {
+          drawStar(ctx, 0, 0, p.s * 0.65, p.s * 1.35, 5);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7);
+        }
+        ctx.restore();
+      }
+
+      if (confettiPieces.length > 0) {
+        raf = requestAnimationFrame(tickConfetti);
+      } else {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    }
+
+    function drawStar(c, x, y, inner, outer, points) {
+      let rot = Math.PI / 2 * 3;
+      let step = Math.PI / points;
+      c.beginPath();
+      c.moveTo(x, y - outer);
+      for (let i = 0; i < points; i++) {
+        c.lineTo(x + Math.cos(rot) * outer, y + Math.sin(rot) * outer);
+        rot += step;
+        c.lineTo(x + Math.cos(rot) * inner, y + Math.sin(rot) * inner);
+        rot += step;
+      }
+      c.lineTo(x, y - outer);
+      c.closePath();
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // ------------------------------------------------------------
+    // HELPERS
+    // ------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // ------------------------------------------------------------
+    // EVENTS
+    // ------------------------------------------------------------
+    elNext.addEventListener("click", next);
+    elSkip.addEventListener("click", skip);
+
+    // Keyboard: Enter = next (after answer)
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !elNext.disabled) elNext.click();
+    });
+
+    // Start
+    render();
+  </script>
+</body>
+</html>
